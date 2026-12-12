@@ -323,7 +323,7 @@ jobs:
                       }
                       if (earStreaming && curEar >= earThresh && !bgEarNotified) {
                           bgEarNotified = true;
-                          postBreakAlert(2003, "VitalRhythm — Ear Rest", "Safe earphone listening limit reached. Take a quiet 5-minute break.");
+                          postBreakAlert(2003, "VitalRhythm — Ear Rest", "Safe earphone listening limit reached. Take a quiet 2-minute break.");
                       }
                   }
               }
