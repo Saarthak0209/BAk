@@ -1,4 +1,4 @@
-name: Build VitalRhythm APK & Windows EXE
+name: Build VitalRhythm Android APK
 
 on:
   workflow_dispatch:
@@ -6,25 +6,6 @@ on:
     branches: [ main, master ]
 
 jobs:
-  build-windows-exe:
-    name: Build Windows PC (.exe)
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install PyInstaller
-        run: pip install pyinstaller
-      - name: Build VitalRhythm.exe with custom icon
-        run: |
-          pyinstaller --onefile --windowed --icon=icons/icon.ico --add-data "icons;icons" --name VitalRhythm "VitalRhythm.py"
-      - name: Upload Windows EXE
-        uses: actions/upload-artifact@v4
-        with:
-          name: VitalRhythm-Windows-EXE
-          path: dist/VitalRhythm.exe
-
   build-android-apk:
     name: Build Android (.apk)
     runs-on: ubuntu-latest
