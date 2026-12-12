@@ -659,11 +659,44 @@ jobs:
                   encoding="utf-8"
               )
           PY
+      - name: Route Gradle through Google Maven Central mirror (prevents 429 rate limit)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def fallbackName = 'mavenCentralFallback'
+          def patchRepos = { RepositoryHandler repos ->
+              def changed = false
+              repos.all { repo ->
+                  if (repo instanceof MavenArtifactRepository && repo.name != fallbackName) {
+                      def u = repo.url?.toString() ?: ''
+                      if (u.contains('repo.maven.apache.org/maven2') || u.contains('repo1.maven.org/maven2')) {
+                          repo.url = mirrorUrl
+                          changed = true
+                      }
+                  }
+              }
+              if (changed && repos.findByName(fallbackName) == null) {
+                  repos.maven {
+                      name = fallbackName
+                      url = 'https://repo.maven.apache.org/maven2/'
+                  }
+              }
+          }
+          gradle.settingsEvaluated { settings ->
+              patchRepos(settings.pluginManagement.repositories)
+              patchRepos(settings.dependencyResolutionManagement.repositories)
+          }
+          gradle.allprojects { proj ->
+              patchRepos(proj.buildscript.repositories)
+              patchRepos(proj.repositories)
+          }
+          EOF
       - name: Build Android APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
